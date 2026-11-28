@@ -164,5 +164,66 @@ const Util = (() => {
   const CLASS_COUNT = { 1: 4, 2: 5, 3: 6, 4: 8, 5: 8, 6: 9 };
   const MAX_NUM = 25;
 
-  return { GROUPS, GROUP_NAMES, CLASS_COUNT, MAX_NUM, checkName, checkNick, looksLikeName, rng, josa, maskName, normalize, shuffle, formatTime, gradeGroup, groupLabel, sha256, esc, clone, storage, course };
+  // ---------- 세로 화면을 가로로 돌려 보여 주기 ----------
+  // 휴대폰·태블릿을 세로로 들고 게임을 하면, 화면 전체(body)를 90° 돌려 가로 화면처럼 보여 준다.
+  // 그동안에는 '화면 너비·높이'와 터치 좌표, CSS 화면 조건(@media)을 돌린 기준으로 바꿔 계산한다.
+  const Orient = { forced: false };
+  const viewW = () => (Orient.forced ? window.innerHeight : window.innerWidth);
+  const viewH = () => (Orient.forced ? window.innerWidth : window.innerHeight);
+  // 화면 좌표(clientX, clientY) → 돌린 화면 안의 좌표
+  const localPoint = (x, y) => (Orient.forced ? { x: y, y: window.innerWidth - x } : { x, y });
+  // 요소의 위치를 돌린 화면 기준으로
+  function localRect(el) {
+    const r = el.getBoundingClientRect();
+    if (!Orient.forced) return r;
+    const W = window.innerWidth;
+    return { left: r.top, top: W - r.right, right: r.bottom, bottom: W - r.left, width: r.height, height: r.width };
+  }
+  let mediaRules = null;
+  function evalMedia(text, w, h) {
+    return text.split(',').some(part => part.trim().split(/\s+and\s+/i).every(cond => {
+      const m = cond.match(/\(\s*([a-z-]+)\s*(?::\s*([^)]+))?\)/i);
+      if (!m) return !/^not\s/i.test(cond.trim());
+      const f = m[1].toLowerCase(), v = (m[2] || '').trim(), n = parseFloat(v);
+      switch (f) {
+        case 'max-height': return h <= n;
+        case 'min-height': return h >= n;
+        case 'max-width': return w <= n;
+        case 'min-width': return w >= n;
+        case 'orientation': return v === (h >= w ? 'portrait' : 'landscape');
+        case 'min-aspect-ratio': { const [a, b] = v.split('/').map(Number); return w / h >= a / (b || 1); }
+        case 'max-aspect-ratio': { const [a, b] = v.split('/').map(Number); return w / h <= a / (b || 1); }
+        default: return window.matchMedia(`(${f}${v ? ': ' + v : ''})`).matches;   // pointer·hover 등 기기 성질은 그대로
+      }
+    }));
+  }
+  function applyMedia() {
+    if (!mediaRules) {
+      mediaRules = [];
+      for (const sh of Array.from(document.styleSheets)) {
+        let list; try { list = sh.cssRules; } catch (e) { continue; }
+        for (const r of Array.from(list)) if (r.media && r.type === 4) mediaRules.push({ r, orig: r.media.mediaText });
+      }
+    }
+    for (const m of mediaRules) {
+      const want = Orient.forced ? (evalMedia(m.orig, viewW(), viewH()) ? 'all' : 'not all') : m.orig;
+      if (m.r.media.mediaText !== want) m.r.media.mediaText = want;
+    }
+  }
+  function setForcedLandscape(on) {
+    on = !!on;
+    const root = document.documentElement;
+    root.style.setProperty('--lw', window.innerHeight + 'px');
+    root.style.setProperty('--lh', window.innerWidth + 'px');
+    // CSS의 vw·vh 대신 쓰는 단위 (돌린 화면 기준)
+    root.style.setProperty('--vw', (on ? window.innerHeight : window.innerWidth) / 100 + 'px');
+    root.style.setProperty('--vh', (on ? window.innerWidth : window.innerHeight) / 100 + 'px');
+    if (on === Orient.forced) { if (on) applyMedia(); return false; }
+    Orient.forced = on;
+    root.classList.toggle('force-land', on);
+    applyMedia();
+    return true;
+  }
+
+  return { GROUPS, GROUP_NAMES, CLASS_COUNT, MAX_NUM, Orient, viewW, viewH, localPoint, localRect, setForcedLandscape, checkName, checkNick, looksLikeName, rng, josa, maskName, normalize, shuffle, formatTime, gradeGroup, groupLabel, sha256, esc, clone, storage, course };
 })();

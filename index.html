@@ -60,16 +60,16 @@ p.small, .small { font-size: 13px; }
   font-family: var(--title-font); font-size: 17px; color: #fff; background: #2f6ef0; border: 3px solid #1b2f6b; border-radius: 8px; padding: 6px 12px; box-shadow: 0 4px 0 #1b2f6b; }
 .fs-ico { width: 14px; height: 14px; border: 2px dashed #fff; border-radius: 2px; display: inline-block; }
 .fs-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #1b2f6b; }
-.title-head { position: absolute; left: 0; right: 0; top: 4.5vh; display: flex; flex-direction: column; align-items: center; gap: 1.2vh; pointer-events: none; padding: 0 10px; }
-.t-badge { font-family: var(--title-font); font-size: clamp(13px, 2.3vh, 22px); color: #3a2a00; background: #ffd84a; border: 3px solid #3a2a00; border-radius: 6px; padding: 3px 14px; box-shadow: 0 3px 0 #3a2a00; }
+.title-head { position: absolute; left: 0; right: 0; top: calc(var(--vh, 1vh) * 4.5); display: flex; flex-direction: column; align-items: center; gap: calc(var(--vh, 1vh) * 1.2); pointer-events: none; padding: 0 10px; }
+.t-badge { font-family: var(--title-font); font-size: clamp(13px, calc(var(--vh, 1vh) * 2.3), 22px); color: #3a2a00; background: #ffd84a; border: 3px solid #3a2a00; border-radius: 6px; padding: 3px 14px; box-shadow: 0 3px 0 #3a2a00; }
 .t-logo { margin: 0; font-family: var(--title-font); font-weight: 400; color: #ffffff; text-align: center; line-height: 1.05;
-  font-size: clamp(34px, min(11vh, 7.2vw), 112px); letter-spacing: .01em;
+  font-size: clamp(34px, min(calc(var(--vh, 1vh) * 11), calc(var(--vw, 1vw) * 7.2)), 112px); letter-spacing: .01em;
   text-shadow: 3px 0 0 #1b2f6b, -3px 0 0 #1b2f6b, 0 3px 0 #1b2f6b, 0 -3px 0 #1b2f6b, 3px 3px 0 #1b2f6b, -3px 3px 0 #1b2f6b, 3px -3px 0 #1b2f6b, -3px -3px 0 #1b2f6b,
     0 8px 0 #3a6fd8, 3px 8px 0 #1b2f6b, -3px 8px 0 #1b2f6b, 0 11px 0 #1b2f6b; }
-.t-sub { font-family: var(--title-font); font-size: clamp(13px, 2.2vh, 22px); color: #fff; background: #20335c; border-radius: 6px; padding: 4px 14px; border: 2px solid #8fb0f0; }
-.title-bottom { position: absolute; left: 0; right: 0; bottom: max(3.5vh, env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: center; gap: 8px; }
-.t-start { font-family: var(--title-font); font-size: clamp(24px, 4.4vh, 44px); color: #fff; background: #2f6ef0; border: 4px solid #1b2f6b; border-radius: 10px;
-  padding: 10px 0; width: min(340px, 60vw); box-shadow: 0 6px 0 #1b2f6b, inset 0 -6px 0 #2457c8; animation: pulse 1.6s ease-in-out infinite; }
+.t-sub { font-family: var(--title-font); font-size: clamp(13px, calc(var(--vh, 1vh) * 2.2), 22px); color: #fff; background: #20335c; border-radius: 6px; padding: 4px 14px; border: 2px solid #8fb0f0; }
+.title-bottom { position: absolute; left: 0; right: 0; bottom: max(calc(var(--vh, 1vh) * 3.5), env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.t-start { font-family: var(--title-font); font-size: clamp(24px, calc(var(--vh, 1vh) * 4.4), 44px); color: #fff; background: #2f6ef0; border: 4px solid #1b2f6b; border-radius: 10px;
+  padding: 10px 0; width: min(340px, calc(var(--vw, 1vw) * 60)); box-shadow: 0 6px 0 #1b2f6b, inset 0 -6px 0 #2457c8; animation: pulse 1.6s ease-in-out infinite; }
 .t-start:active { transform: translateY(4px); box-shadow: 0 2px 0 #1b2f6b; }
 @keyframes pulse { 50% { transform: scale(1.04); } }
 .visit-box { position: absolute; left: max(12px, env(safe-area-inset-left)); bottom: max(12px, env(safe-area-inset-bottom)); z-index: 2; background: rgba(32, 40, 70, .88); color: #fff; border: 2px solid #8fb0f0; border-radius: 8px; padding: 6px 12px; font-size: 14px; font-weight: 700; line-height: 1.5; }
@@ -320,7 +320,7 @@ table.rank td.mode { color: var(--muted); font-size: 13px; }
 /* 로봇 코딩 */
 .rb-wrap { display: flex; gap: 14px; flex-wrap: wrap; align-items: flex-start; }
 .rb-grid { display: grid; gap: 3px; background: #2b2233; padding: 4px; border-radius: 8px; width: min(300px, 100%); }
-.rb-cell { aspect-ratio: 1; background: #e9f3dd; border-radius: 4px; display: grid; place-items: center; font-size: clamp(16px, 4.5vw, 26px); }
+.rb-cell { aspect-ratio: 1; background: #e9f3dd; border-radius: 4px; display: grid; place-items: center; font-size: clamp(16px, calc(var(--vw, 1vw) * 4.5), 26px); }
 .rb-cell.wall { background: repeating-linear-gradient(45deg, #8a7f99 0 5px, #6b6177 5px 10px); }
 .rb-cell.bump { background: #ffb3c2; animation: shake .3s; }
 .rb-side { flex: 1; min-width: 200px; display: grid; gap: 6px; }
@@ -441,7 +441,7 @@ table.rank th { white-space: nowrap; }
 .rk-head { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
 .rk-head h2 { margin: 0 !important; }
 .rk-close, .sg-close { margin-left: auto; flex: none; font-size: 14px; padding: 5px 14px; }
-.rank-wrap { max-height: 60vh; overflow: auto; border: 3px solid var(--line); border-radius: 10px; background: #fff; }
+.rank-wrap { max-height: calc(var(--vh, 1vh) * 60); overflow: auto; border: 3px solid var(--line); border-radius: 10px; background: #fff; }
 table.rank { width: 100%; border-collapse: collapse; font-size: 15px; }
 table.rank th, table.rank td { padding: 6px 10px; border-bottom: 1px solid #e5dccb; text-align: left; }
 table.rank th { position: sticky; top: 0; background: #f3ead6; }
@@ -455,11 +455,11 @@ tr.top1 td { background: #fff3b0; } tr.top2 td { background: #eef1f6; } tr.top3 
 #toast.show { opacity: 1; transform: translate(-50%, 0); }
 
 #rotate { display: none; position: fixed; inset: 0; z-index: 50; background: #2a2533; color: #fff; align-items: center; justify-content: center; text-align: center; font-size: 20px; font-weight: 800; padding: 20px; }
-@media (orientation: portrait) and (pointer: coarse) and (max-width: 700px) { #rotate.need { display: flex; } }
+
 
 /* 관리자 */
 #admin { position: fixed; inset: 0; z-index: 60; background: #f4efe4; overflow: auto; user-select: text; -webkit-user-select: text; touch-action: auto; }
-.admin-login { max-width: 360px; margin: 10vh auto; background: var(--paper); border: 4px solid var(--line); border-radius: 14px; padding: 20px; display: grid; gap: 10px; }
+.admin-login { max-width: 360px; margin: calc(var(--vh, 1vh) * 10) auto; background: var(--paper); border: 4px solid var(--line); border-radius: 14px; padding: 20px; display: grid; gap: 10px; }
 .admin-login form { display: grid; gap: 8px; }
 .admin { max-width: 1000px; margin: 0 auto; padding: 16px; }
 .admin header { display: flex; justify-content: space-between; align-items: center; }
@@ -499,7 +499,7 @@ table.rec th { background: #f3ead6; }
 }
 @media (max-height: 460px) {
   /* 휴대폰 가로 화면: 미션 안내를 작게 */
-  #hudNext { max-width: min(44vw, 400px); margin-top: 2px; font-size: 12px; line-height: 1.3; padding: 4px 9px; gap: 4px 6px; border-width: 2px; border-radius: 9px; }
+  #hudNext { max-width: min(calc(var(--vw, 1vw) * 44), 400px); margin-top: 2px; font-size: 12px; line-height: 1.3; padding: 4px 9px; gap: 4px 6px; border-width: 2px; border-radius: 9px; }
   #hudNext .star { width: 13px; height: 13px; }
   #hudNext .mpill { font-size: 10px; padding: 1px 6px; border-radius: 6px; }
   #hudNext .mtext .cnt { padding: 0 4px; }
@@ -558,7 +558,7 @@ table.rec th { background: #f3ead6; }
   .hud-btn.sq { width: 28px; height: 26px; font-size: 17px; }
   .hud-btn { height: 30px; font-size: 12px; padding: 4px 7px; }
   .hud-btn.ico { width: 32px; height: 30px; }
-  .dex-grid { max-height: 62vh; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+  .dex-grid { max-height: calc(var(--vh, 1vh) * 62); grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
   .flow-panel { width: 176px; padding: 3px 4px 4px; }
   .fl-stage.multi .fl-ic { display: none; }
   .fl-node { font-size: 11px; padding: 2px 4px; }
@@ -618,7 +618,7 @@ table.rec th { background: #f3ead6; }
   .cd-key .k.txt { font-size: 14px; }
   .cd-table-title, .cd-place { font-size: 12.5px; margin-bottom: 3px; }
   .rb-wrap { gap: 10px; flex-wrap: nowrap; }
-  .rb-grid { width: min(210px, 42vh); flex: none; }
+  .rb-grid { width: min(210px, calc(var(--vh, 1vh) * 42)); flex: none; }
   .rb-cell { font-size: 17px; }
   .rb-side { min-width: 150px; gap: 4px; }
   .rb-label { font-size: 12.5px; }
@@ -702,6 +702,10 @@ body.kb-open .sound-hint { display: none; }
 @media (max-height: 460px) { .e-nick-note { display: none; } }
 body.kb-open .e-nick-note { display: none; }
 .e-three select:disabled { opacity: .55; cursor: not-allowed; }
+
+/* 세로 화면에서 게임 중이면 화면 전체를 90° 돌려 가로 화면처럼 보여 준다 (기기를 왼쪽으로 눕혀 들면 바로 보인다) */
+html.force-land, html.force-land body { overflow: hidden; }
+html.force-land body { position: fixed; top: 0; left: 0; width: var(--lw); height: var(--lh); transform-origin: top left; transform: rotate(90deg) translateY(-100%); }
 </style>
 </head>
 <body>
@@ -759,7 +763,7 @@ body.kb-open .e-nick-note { display: none; }
       <button type="submit" class="e-enter">입장하기</button>
       <button type="button" class="e-rank" id="btnRankStart">최고 기록 보기 (학년군별)</button>
       </div></div>
-      <div id="adminLink">v3.22</div>
+      <div id="adminLink">v3.23</div>
     </form>
   </div>
 </div>
@@ -976,7 +980,68 @@ const Util = (() => {
   const CLASS_COUNT = { 1: 4, 2: 5, 3: 6, 4: 8, 5: 8, 6: 9 };
   const MAX_NUM = 25;
 
-  return { GROUPS, GROUP_NAMES, CLASS_COUNT, MAX_NUM, checkName, checkNick, looksLikeName, rng, josa, maskName, normalize, shuffle, formatTime, gradeGroup, groupLabel, sha256, esc, clone, storage, course };
+  // ---------- 세로 화면을 가로로 돌려 보여 주기 ----------
+  // 휴대폰·태블릿을 세로로 들고 게임을 하면, 화면 전체(body)를 90° 돌려 가로 화면처럼 보여 준다.
+  // 그동안에는 '화면 너비·높이'와 터치 좌표, CSS 화면 조건(@media)을 돌린 기준으로 바꿔 계산한다.
+  const Orient = { forced: false };
+  const viewW = () => (Orient.forced ? window.innerHeight : window.innerWidth);
+  const viewH = () => (Orient.forced ? window.innerWidth : window.innerHeight);
+  // 화면 좌표(clientX, clientY) → 돌린 화면 안의 좌표
+  const localPoint = (x, y) => (Orient.forced ? { x: y, y: window.innerWidth - x } : { x, y });
+  // 요소의 위치를 돌린 화면 기준으로
+  function localRect(el) {
+    const r = el.getBoundingClientRect();
+    if (!Orient.forced) return r;
+    const W = window.innerWidth;
+    return { left: r.top, top: W - r.right, right: r.bottom, bottom: W - r.left, width: r.height, height: r.width };
+  }
+  let mediaRules = null;
+  function evalMedia(text, w, h) {
+    return text.split(',').some(part => part.trim().split(/\s+and\s+/i).every(cond => {
+      const m = cond.match(/\(\s*([a-z-]+)\s*(?::\s*([^)]+))?\)/i);
+      if (!m) return !/^not\s/i.test(cond.trim());
+      const f = m[1].toLowerCase(), v = (m[2] || '').trim(), n = parseFloat(v);
+      switch (f) {
+        case 'max-height': return h <= n;
+        case 'min-height': return h >= n;
+        case 'max-width': return w <= n;
+        case 'min-width': return w >= n;
+        case 'orientation': return v === (h >= w ? 'portrait' : 'landscape');
+        case 'min-aspect-ratio': { const [a, b] = v.split('/').map(Number); return w / h >= a / (b || 1); }
+        case 'max-aspect-ratio': { const [a, b] = v.split('/').map(Number); return w / h <= a / (b || 1); }
+        default: return window.matchMedia(`(${f}${v ? ': ' + v : ''})`).matches;   // pointer·hover 등 기기 성질은 그대로
+      }
+    }));
+  }
+  function applyMedia() {
+    if (!mediaRules) {
+      mediaRules = [];
+      for (const sh of Array.from(document.styleSheets)) {
+        let list; try { list = sh.cssRules; } catch (e) { continue; }
+        for (const r of Array.from(list)) if (r.media && r.type === 4) mediaRules.push({ r, orig: r.media.mediaText });
+      }
+    }
+    for (const m of mediaRules) {
+      const want = Orient.forced ? (evalMedia(m.orig, viewW(), viewH()) ? 'all' : 'not all') : m.orig;
+      if (m.r.media.mediaText !== want) m.r.media.mediaText = want;
+    }
+  }
+  function setForcedLandscape(on) {
+    on = !!on;
+    const root = document.documentElement;
+    root.style.setProperty('--lw', window.innerHeight + 'px');
+    root.style.setProperty('--lh', window.innerWidth + 'px');
+    // CSS의 vw·vh 대신 쓰는 단위 (돌린 화면 기준)
+    root.style.setProperty('--vw', (on ? window.innerHeight : window.innerWidth) / 100 + 'px');
+    root.style.setProperty('--vh', (on ? window.innerWidth : window.innerHeight) / 100 + 'px');
+    if (on === Orient.forced) { if (on) applyMedia(); return false; }
+    Orient.forced = on;
+    root.classList.toggle('force-land', on);
+    applyMedia();
+    return true;
+  }
+
+  return { GROUPS, GROUP_NAMES, CLASS_COUNT, MAX_NUM, Orient, viewW, viewH, localPoint, localRect, setForcedLandscape, checkName, checkNick, looksLikeName, rng, josa, maskName, normalize, shuffle, formatTime, gradeGroup, groupLabel, sha256, esc, clone, storage, course };
 })();
 
 // ===== daynight.js =====
@@ -8305,9 +8370,9 @@ const Game = (() => {
 
     screen.addEventListener('click', e => {
       if (!running || hooks.modalOpen()) return;
-      const r = screen.getBoundingClientRect();
-      const wx = (e.clientX - r.left) / (r.width / VW) + cam.x;
-      const wy = (e.clientY - r.top) / (r.height / VH) + cam.y;
+      const r = Util.localRect(screen), pt = Util.localPoint(e.clientX, e.clientY);
+      const wx = (pt.x - r.left) / (r.width / VW) + cam.x;
+      const wy = (pt.y - r.top) / (r.height / VH) + cam.y;
       clickWorld(wx, wy);
     });
 
@@ -8317,7 +8382,7 @@ const Game = (() => {
     const start = e => {
       touchMode = true;
       const t = e.changedTouches ? e.changedTouches[0] : e;
-      const r = pad.getBoundingClientRect();
+      const r = Util.localRect(pad);
       joy.active = true; joy.id = t.identifier;
       joy.cx = r.left + r.width / 2; joy.cy = r.top + r.height / 2;
       move(e);
@@ -8327,9 +8392,10 @@ const Game = (() => {
       if (!joy.active) return;
       const list = e.changedTouches ? Array.from(e.changedTouches) : [e];
       const t = list.find(x => x.identifier === joy.id) || list[0];
-      const r = pad.getBoundingClientRect();
+      const r = Util.localRect(pad);
       const max = r.width * 0.38;
-      let dx = t.clientX - joy.cx, dy = t.clientY - joy.cy;
+      const pt = Util.localPoint(t.clientX, t.clientY);
+      let dx = pt.x - joy.cx, dy = pt.y - joy.cy;
       const len = Math.hypot(dx, dy);
       if (len > max) { dx = dx / len * max; dy = dy / len * max; }
       joy.dx = dx / max; joy.dy = dy / max;
@@ -8399,7 +8465,7 @@ const Game = (() => {
 
   // ---------------- 화면 크기 ----------------
   function resize() {
-    const w = window.innerWidth, h = window.innerHeight;
+    const w = Util.viewW(), h = Util.viewH();   // 세로 화면을 돌려 보여 줄 때는 돌린 크기
     dpr = Math.min(window.devicePixelRatio || 1, quality === 'high' ? 3 : quality === 'mid' ? 1.5 : 1);
     // 화면 기기 픽셀 기준으로 정수 배율만 써서 픽셀이 고르게 선명하도록 한다.
     // 한 화면에 세로 약 18~22칸이 보이도록 (작은 화면은 조금 더 크게)
@@ -10992,7 +11058,7 @@ const Title = (() => {
 
   function resize() {
     if (!canvas) return;
-    const vw = window.innerWidth, vh = window.innerHeight;
+    const vw = Util.viewW(), vh = Util.viewH();
     dpr = Math.min(window.devicePixelRatio || 1, dprCap);
     canvas.width = Math.round(vw * dpr); canvas.height = Math.round(vh * dpr);
     canvas.style.width = vw + 'px'; canvas.style.height = vh + 'px';
@@ -11431,9 +11497,9 @@ const Title = (() => {
   let pointer = null, fol = null, lastFig = 0;
   function onPointer(e) {
     if (!running || !canvas) return;
-    const r = canvas.getBoundingClientRect();
+    const r = Util.localRect(canvas), pt = Util.localPoint(e.clientX, e.clientY);
     const S = R, offX = Math.floor((canvas.width - W * S) / 2);
-    pointer = { x: ((e.clientX - r.left) * dpr - offX) / S, y: ((e.clientY - r.top) * dpr - offY) / S };
+    pointer = { x: ((pt.x - r.left) * dpr - offX) / S, y: ((pt.y - r.top) * dpr - offY) / S };
   }
   window.addEventListener('pointermove', onPointer, { passive: true });
   window.addEventListener('pointerdown', onPointer, { passive: true });
@@ -11711,7 +11777,42 @@ const App = (() => {
     UI.toast(`화면이 조금 느려서 화질을 '${Q_NAME[qAuto]}'(으)로 낮췄어요`);
   }
 
+  // ---------------- 세로 화면 → 가로 화면 ----------------
+  // 1) 안드로이드 등: 입장할 때 전체 화면으로 바꾸고 화면을 가로로 고정한다.
+  // 2) 그게 안 되는 기기(아이폰, 회전 잠금 등): 게임 중 세로 화면이면 화면 전체를 90° 돌려 가로로 보여 준다.
+  const isTouch = () => window.matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
+  let autoFs = false;
+  async function tryLandscapeLock() {
+    if (!isTouch() || window.innerWidth >= window.innerHeight) return;
+    const so = screen.orientation;
+    if (!so || typeof so.lock !== 'function') return;
+    try {
+      const root = document.documentElement;
+      if (!document.fullscreenElement && root.requestFullscreen) { await root.requestFullscreen({ navigationUI: 'hide' }); autoFs = true; }
+      await so.lock('landscape');
+    } catch (e) { /* 지원하지 않으면 화면을 돌려서 보여 준다 */ }
+    updateOrient();
+  }
+  function releaseLandscapeLock() {
+    if (!autoFs) return;
+    autoFs = false;
+    try { screen.orientation.unlock(); } catch (e) {}
+    if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+  }
+  function updateOrient() {
+    const inGame = $('title').classList.contains('hidden');
+    const a = document.activeElement;
+    const typing = !!a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA');   // 글자를 쓸 때는 기기 키보드에 맞춰 잠깐 원래대로
+    const want = inGame && isTouch() && window.innerHeight > window.innerWidth && !typing;
+    if (Util.setForcedLandscape(want)) {
+      window.dispatchEvent(new Event('resize'));
+      if (want && !rotHinted) { rotHinted = true; setTimeout(() => UI.toast('📱 휴대폰을 왼쪽으로 눕혀 가로로 들어 주세요'), 400); }
+    }
+  }
+  let rotHinted = false;
+
   function showStart() {
+    releaseLandscapeLock();
     updateVisits();
     Game.stop();
     Game.release();
@@ -11736,7 +11837,7 @@ const App = (() => {
     // 반은 학년마다 개수가 달라서, 학년을 고르면 그 학년의 반만 보여 준다. 번호는 25번까지.
     const fillClasses = gr => {
       const keep = Number(clsSel.value), n = Util.CLASS_COUNT[gr] || 0;
-      clsSel.innerHTML = `<option value="">${gr ? '고르기' : '학년 먼저'}</option>` + Array.from({ length: n }, (_, i) => `<option value="${i + 1}">${i + 1}반</option>`).join('');
+      clsSel.innerHTML = `<option value="">고르기</option>` + Array.from({ length: n }, (_, i) => `<option value="${i + 1}">${i + 1}반</option>`).join('');
       clsSel.disabled = !gr;
       if (keep && keep <= n) clsSel.value = keep;
     };
@@ -11801,6 +11902,7 @@ const App = (() => {
         return (err.textContent = `'${nick}'은(는) 실제 이름처럼 보여요. 실제 이름은 쓰지 말아 주세요. 이름이 아니라면 입장하기를 한 번 더 누르세요.`);
       }
       err.textContent = '';
+      tryLandscapeLock();   // 세로로 든 휴대폰·태블릿: 가능한 기기(안드로이드)는 전체 화면 + 가로 고정
       const player = { grade, cls, num, nick, name: displayName({ cls, num, nick }), group: Util.gradeGroup(grade), charIdx: form.charIdx, mode: form.mode };
       Util.storage.set('rp_last_player', { grade, cls, num, nick, charIdx: form.charIdx, mode: form.mode });
       enter(player);
@@ -12438,7 +12540,7 @@ const App = (() => {
     Sound.sfx('talk');
     UI.toast(`노란 별이 ${placeOf(o)}의 ${m.npc}에게 안내해요!`);
     // 작은 화면에서는 고른 뒤 순서도를 접어 조이스틱을 가리지 않게 한다
-    if (window.innerHeight < 500) setTimeout(() => setFlow(true), 350);
+    if (Util.viewH() < 500) setTimeout(() => setFlow(true), 350);
   }
 
   function updateHud() {
@@ -12558,10 +12660,10 @@ const App = (() => {
     setFold(Util.storage.get('rp_map_folded', false));
     $('mapToggle').addEventListener('click', () => setFold(!$('mapPanel').classList.contains('folded')));
     // 순서도 접기 (작은 화면은 처음에 접어 둔다)
-    setFlow(Util.storage.get('rp_flow_folded', window.innerHeight < 500));
+    setFlow(Util.storage.get('rp_flow_folded', Util.viewH() < 500));
     $('flowToggle').addEventListener('click', () => { const f = !$('flowPanel').classList.contains('folded'); setFlow(f); Util.storage.set('rp_flow_folded', f); });
     // 모은 부품·가진 것 접기 (작은 화면은 처음에 접어 둔다)
-    $('invPanel').classList.toggle('folded', !!Util.storage.get('rp_inv_folded', window.innerHeight < 500));
+    $('invPanel').classList.toggle('folded', !!Util.storage.get('rp_inv_folded', Util.viewH() < 500));
     $('invPanel').addEventListener('click', e => {
       if (!e.target.closest('#invToggle')) return;
       const f = !$('invPanel').classList.contains('folded');
@@ -12638,6 +12740,11 @@ const App = (() => {
 
     Title.init($('titleCanvas'));
     applyQuality();
+    Util.setForcedLandscape(false);
+    ['resize', 'orientationchange'].forEach(ev => window.addEventListener(ev, () => setTimeout(updateOrient, 60)));
+    document.addEventListener('focusin', () => setTimeout(updateOrient, 50));
+    document.addEventListener('focusout', () => setTimeout(updateOrient, 80));
+    new MutationObserver(updateOrient).observe($('title'), { attributes: true, attributeFilter: ['class'] });
     bindStart();
     // 캐릭터가 순서도·부품 패널 뒤로 가면 패널을 잠깐 숨기고, 벗어나면 다시 보인다
     setInterval(() => {
@@ -12645,7 +12752,7 @@ const App = (() => {
       for (const id of ['flowPanel', 'invPanel']) {
         const el = $(id); if (!el) continue;
         if (!pr) { el.classList.remove('auto-hide'); continue; }
-        const r = el.getBoundingClientRect();
+        const r = Util.localRect(el);
         if (!r.width) continue;
         const hidden = el.classList.contains('auto-hide'), m = hidden ? 28 : 8;   // 다시 보일 때는 조금 더 멀어져야 (깜빡임 방지)
         const over = pr.x1 > r.left - m && pr.x0 < r.right + m && pr.y1 > r.top - m && pr.y0 < r.bottom + m;
@@ -12665,13 +12772,6 @@ const App = (() => {
 
 window.addEventListener('DOMContentLoaded', App.boot);
 
-</script>
-<script>
-// 세로 화면 안내 (게임 중일 때만)
-(function () {
-  const rot = document.getElementById('rotate');
-  setInterval(() => rot.classList.toggle('need', document.getElementById('title').classList.contains('hidden')), 500);
-})();
 </script>
 </body>
 </html>

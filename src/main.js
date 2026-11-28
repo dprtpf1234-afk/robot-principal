@@ -163,7 +163,42 @@ const App = (() => {
     UI.toast(`화면이 조금 느려서 화질을 '${Q_NAME[qAuto]}'(으)로 낮췄어요`);
   }
 
+  // ---------------- 세로 화면 → 가로 화면 ----------------
+  // 1) 안드로이드 등: 입장할 때 전체 화면으로 바꾸고 화면을 가로로 고정한다.
+  // 2) 그게 안 되는 기기(아이폰, 회전 잠금 등): 게임 중 세로 화면이면 화면 전체를 90° 돌려 가로로 보여 준다.
+  const isTouch = () => window.matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
+  let autoFs = false;
+  async function tryLandscapeLock() {
+    if (!isTouch() || window.innerWidth >= window.innerHeight) return;
+    const so = screen.orientation;
+    if (!so || typeof so.lock !== 'function') return;
+    try {
+      const root = document.documentElement;
+      if (!document.fullscreenElement && root.requestFullscreen) { await root.requestFullscreen({ navigationUI: 'hide' }); autoFs = true; }
+      await so.lock('landscape');
+    } catch (e) { /* 지원하지 않으면 화면을 돌려서 보여 준다 */ }
+    updateOrient();
+  }
+  function releaseLandscapeLock() {
+    if (!autoFs) return;
+    autoFs = false;
+    try { screen.orientation.unlock(); } catch (e) {}
+    if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+  }
+  function updateOrient() {
+    const inGame = $('title').classList.contains('hidden');
+    const a = document.activeElement;
+    const typing = !!a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA');   // 글자를 쓸 때는 기기 키보드에 맞춰 잠깐 원래대로
+    const want = inGame && isTouch() && window.innerHeight > window.innerWidth && !typing;
+    if (Util.setForcedLandscape(want)) {
+      window.dispatchEvent(new Event('resize'));
+      if (want && !rotHinted) { rotHinted = true; setTimeout(() => UI.toast('📱 휴대폰을 왼쪽으로 눕혀 가로로 들어 주세요'), 400); }
+    }
+  }
+  let rotHinted = false;
+
   function showStart() {
+    releaseLandscapeLock();
     updateVisits();
     Game.stop();
     Game.release();
@@ -188,7 +223,7 @@ const App = (() => {
     // 반은 학년마다 개수가 달라서, 학년을 고르면 그 학년의 반만 보여 준다. 번호는 25번까지.
     const fillClasses = gr => {
       const keep = Number(clsSel.value), n = Util.CLASS_COUNT[gr] || 0;
-      clsSel.innerHTML = `<option value="">${gr ? '고르기' : '학년 먼저'}</option>` + Array.from({ length: n }, (_, i) => `<option value="${i + 1}">${i + 1}반</option>`).join('');
+      clsSel.innerHTML = `<option value="">고르기</option>` + Array.from({ length: n }, (_, i) => `<option value="${i + 1}">${i + 1}반</option>`).join('');
       clsSel.disabled = !gr;
       if (keep && keep <= n) clsSel.value = keep;
     };
@@ -253,6 +288,7 @@ const App = (() => {
         return (err.textContent = `'${nick}'은(는) 실제 이름처럼 보여요. 실제 이름은 쓰지 말아 주세요. 이름이 아니라면 입장하기를 한 번 더 누르세요.`);
       }
       err.textContent = '';
+      tryLandscapeLock();   // 세로로 든 휴대폰·태블릿: 가능한 기기(안드로이드)는 전체 화면 + 가로 고정
       const player = { grade, cls, num, nick, name: displayName({ cls, num, nick }), group: Util.gradeGroup(grade), charIdx: form.charIdx, mode: form.mode };
       Util.storage.set('rp_last_player', { grade, cls, num, nick, charIdx: form.charIdx, mode: form.mode });
       enter(player);
@@ -890,7 +926,7 @@ const App = (() => {
     Sound.sfx('talk');
     UI.toast(`노란 별이 ${placeOf(o)}의 ${m.npc}에게 안내해요!`);
     // 작은 화면에서는 고른 뒤 순서도를 접어 조이스틱을 가리지 않게 한다
-    if (window.innerHeight < 500) setTimeout(() => setFlow(true), 350);
+    if (Util.viewH() < 500) setTimeout(() => setFlow(true), 350);
   }
 
   function updateHud() {
@@ -1010,10 +1046,10 @@ const App = (() => {
     setFold(Util.storage.get('rp_map_folded', false));
     $('mapToggle').addEventListener('click', () => setFold(!$('mapPanel').classList.contains('folded')));
     // 순서도 접기 (작은 화면은 처음에 접어 둔다)
-    setFlow(Util.storage.get('rp_flow_folded', window.innerHeight < 500));
+    setFlow(Util.storage.get('rp_flow_folded', Util.viewH() < 500));
     $('flowToggle').addEventListener('click', () => { const f = !$('flowPanel').classList.contains('folded'); setFlow(f); Util.storage.set('rp_flow_folded', f); });
     // 모은 부품·가진 것 접기 (작은 화면은 처음에 접어 둔다)
-    $('invPanel').classList.toggle('folded', !!Util.storage.get('rp_inv_folded', window.innerHeight < 500));
+    $('invPanel').classList.toggle('folded', !!Util.storage.get('rp_inv_folded', Util.viewH() < 500));
     $('invPanel').addEventListener('click', e => {
       if (!e.target.closest('#invToggle')) return;
       const f = !$('invPanel').classList.contains('folded');
@@ -1090,6 +1126,11 @@ const App = (() => {
 
     Title.init($('titleCanvas'));
     applyQuality();
+    Util.setForcedLandscape(false);
+    ['resize', 'orientationchange'].forEach(ev => window.addEventListener(ev, () => setTimeout(updateOrient, 60)));
+    document.addEventListener('focusin', () => setTimeout(updateOrient, 50));
+    document.addEventListener('focusout', () => setTimeout(updateOrient, 80));
+    new MutationObserver(updateOrient).observe($('title'), { attributes: true, attributeFilter: ['class'] });
     bindStart();
     // 캐릭터가 순서도·부품 패널 뒤로 가면 패널을 잠깐 숨기고, 벗어나면 다시 보인다
     setInterval(() => {
@@ -1097,7 +1138,7 @@ const App = (() => {
       for (const id of ['flowPanel', 'invPanel']) {
         const el = $(id); if (!el) continue;
         if (!pr) { el.classList.remove('auto-hide'); continue; }
-        const r = el.getBoundingClientRect();
+        const r = Util.localRect(el);
         if (!r.width) continue;
         const hidden = el.classList.contains('auto-hide'), m = hidden ? 28 : 8;   // 다시 보일 때는 조금 더 멀어져야 (깜빡임 방지)
         const over = pr.x1 > r.left - m && pr.x0 < r.right + m && pr.y1 > r.top - m && pr.y0 < r.bottom + m;

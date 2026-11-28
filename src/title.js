@@ -65,7 +65,7 @@ const Title = (() => {
 
   function resize() {
     if (!canvas) return;
-    const vw = window.innerWidth, vh = window.innerHeight;
+    const vw = Util.viewW(), vh = Util.viewH();
     dpr = Math.min(window.devicePixelRatio || 1, dprCap);
     canvas.width = Math.round(vw * dpr); canvas.height = Math.round(vh * dpr);
     canvas.style.width = vw + 'px'; canvas.style.height = vh + 'px';
@@ -504,9 +504,9 @@ const Title = (() => {
   let pointer = null, fol = null, lastFig = 0;
   function onPointer(e) {
     if (!running || !canvas) return;
-    const r = canvas.getBoundingClientRect();
+    const r = Util.localRect(canvas), pt = Util.localPoint(e.clientX, e.clientY);
     const S = R, offX = Math.floor((canvas.width - W * S) / 2);
-    pointer = { x: ((e.clientX - r.left) * dpr - offX) / S, y: ((e.clientY - r.top) * dpr - offY) / S };
+    pointer = { x: ((pt.x - r.left) * dpr - offX) / S, y: ((pt.y - r.top) * dpr - offY) / S };
   }
   window.addEventListener('pointermove', onPointer, { passive: true });
   window.addEventListener('pointerdown', onPointer, { passive: true });

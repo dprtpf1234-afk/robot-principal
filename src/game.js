@@ -53,9 +53,9 @@ const Game = (() => {
 
     screen.addEventListener('click', e => {
       if (!running || hooks.modalOpen()) return;
-      const r = screen.getBoundingClientRect();
-      const wx = (e.clientX - r.left) / (r.width / VW) + cam.x;
-      const wy = (e.clientY - r.top) / (r.height / VH) + cam.y;
+      const r = Util.localRect(screen), pt = Util.localPoint(e.clientX, e.clientY);
+      const wx = (pt.x - r.left) / (r.width / VW) + cam.x;
+      const wy = (pt.y - r.top) / (r.height / VH) + cam.y;
       clickWorld(wx, wy);
     });
 
@@ -65,7 +65,7 @@ const Game = (() => {
     const start = e => {
       touchMode = true;
       const t = e.changedTouches ? e.changedTouches[0] : e;
-      const r = pad.getBoundingClientRect();
+      const r = Util.localRect(pad);
       joy.active = true; joy.id = t.identifier;
       joy.cx = r.left + r.width / 2; joy.cy = r.top + r.height / 2;
       move(e);
@@ -75,9 +75,10 @@ const Game = (() => {
       if (!joy.active) return;
       const list = e.changedTouches ? Array.from(e.changedTouches) : [e];
       const t = list.find(x => x.identifier === joy.id) || list[0];
-      const r = pad.getBoundingClientRect();
+      const r = Util.localRect(pad);
       const max = r.width * 0.38;
-      let dx = t.clientX - joy.cx, dy = t.clientY - joy.cy;
+      const pt = Util.localPoint(t.clientX, t.clientY);
+      let dx = pt.x - joy.cx, dy = pt.y - joy.cy;
       const len = Math.hypot(dx, dy);
       if (len > max) { dx = dx / len * max; dy = dy / len * max; }
       joy.dx = dx / max; joy.dy = dy / max;
@@ -147,7 +148,7 @@ const Game = (() => {
 
   // ---------------- 화면 크기 ----------------
   function resize() {
-    const w = window.innerWidth, h = window.innerHeight;
+    const w = Util.viewW(), h = Util.viewH();   // 세로 화면을 돌려 보여 줄 때는 돌린 크기
     dpr = Math.min(window.devicePixelRatio || 1, quality === 'high' ? 3 : quality === 'mid' ? 1.5 : 1);
     // 화면 기기 픽셀 기준으로 정수 배율만 써서 픽셀이 고르게 선명하도록 한다.
     // 한 화면에 세로 약 18~22칸이 보이도록 (작은 화면은 조금 더 크게)
