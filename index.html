@@ -763,7 +763,7 @@ html.force-land body { position: fixed; top: 0; left: 0; width: var(--lw); heigh
       <button type="submit" class="e-enter">입장하기</button>
       <button type="button" class="e-rank" id="btnRankStart">최고 기록 보기 (학년군별)</button>
       </div></div>
-      <div id="adminLink">v3.23</div>
+      <div id="adminLink">v3.24</div>
     </form>
   </div>
 </div>
@@ -5611,13 +5611,18 @@ const LocalStore = (() => {
     return rows.slice(0, limit);
   }
 
-  // 접속자 수: 게임에 입장한 학생 수 (같은 학생은 한 번만 센다)
+  // 접속자 수: 첫 화면에 들어온 횟수 (같은 브라우저는 30분에 한 번만 센다)
   async function getVisitStats() {
-    const db = load();
+    const db = load(), v = db.visits || [];
     const d = new Date(); d.setHours(0, 0, 0, 0);
-    const today = new Set(db.attempts.filter(a => a.startedAt >= d.getTime()).map(a => a.playerId));
-    const total = new Set(db.attempts.map(a => a.playerId));
-    return { today: today.size, total: total.size };
+    return { today: v.filter(x => x.at >= d.getTime()).length, total: v.length };
+  }
+  async function visit(visitor) {
+    const db = load();
+    db.visits = db.visits || [];
+    const now = Date.now();
+    if (!db.visits.some(x => x.visitor === visitor && now - x.at < 30 * 60000)) { db.visits.push({ visitor, at: now }); save(db); }
+    return getVisitStats();
   }
 
   // 학생 화면용: 이름 가운데를 가린 랭킹 (김○지)
@@ -5688,7 +5693,7 @@ const LocalStore = (() => {
 
   return {
     mode: 'local',
-    startAttempt, completeStep, getAttempt, abandonAttempt, finishAttempt, getRanking, getVisitStats,
+    startAttempt, completeStep, getAttempt, abandonAttempt, finishAttempt, getRanking, getVisitStats, visit,
     adminHasPassword, adminSetPassword, adminCheck, adminChangePassword, adminListRecords, adminRanking, adminDeletePlayer, adminResetAll,
     getContent, adminSaveContent, adminResetContent, normalizeContent
   };
@@ -5719,6 +5724,7 @@ const ServerStore = (() => {
     finishAttempt: (id, opts = {}) => rpc('rp_finish_attempt', { p_attempt: id, p_timeout: !!opts.timeout, p_penalty: Math.round(opts.penaltyMs || 0) }),
     getRanking: (group, limit = 30, opts = {}) => rpc('rp_ranking', { p_group: group, p_mode: opts.mode || 'all', p_limit: limit }),
     getVisitStats: () => rpc('rp_visit_stats'),
+    visit: visitor => rpc('rp_visit', { p_visitor: visitor }),
     adminHasPassword: () => rpc('rp_admin_has_password'),
     async adminSetPassword(pw) { const ok = await rpc('rp_admin_set_password', { p_pw: pw }); if (ok) adminPw = pw; return ok; },
     async adminCheck(pw) { const ok = await rpc('rp_admin_check', { p_pw: pw }); if (ok) adminPw = pw; return ok; },
@@ -11724,9 +11730,18 @@ const App = (() => {
   const AVATAR_NAMES = ['하람', '다온', '누리', '별이', '가온', '소라', '이든', '로아'];
   const form = { grade: 0, charIdx: 0, mode: 'm30' };
 
+  // 첫 화면에 올 때마다 접속을 기록한다 (이 브라우저의 무작위 번호로 30분에 한 번만 센다)
+  function visitorId() {
+    let id = Util.storage.get('rp_visitor', '');
+    if (!/^[a-z0-9]{8,64}$/.test(id)) {
+      id = Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(36).padStart(2, '0')).join('').slice(0, 20);
+      Util.storage.set('rp_visitor', id);
+    }
+    return id;
+  }
   async function updateVisits() {
     try {
-      const v = await Store.getVisitStats();
+      const v = await Store.visit(visitorId());
       $('visToday').textContent = v.today.toLocaleString('ko-KR');
       $('visTotal').textContent = v.total.toLocaleString('ko-KR');
     } catch (e) { $('visitBox').classList.add('hidden'); }
@@ -11975,7 +11990,7 @@ const App = (() => {
         const r = await safe(Store.startAttempt(player), null);
         session.attemptId = r ? r.attemptId : null;
         if (!r) UI.toast('서버에 연결하지 못했어요. 이번 기록은 랭킹에 오르지 않아요.');
-        updateVisits();
+        Store.getVisitStats().then(v => { $('visToday').textContent = v.today.toLocaleString('ko-KR'); $('visTotal').textContent = v.total.toLocaleString('ko-KR'); }).catch(() => {});
         st.startedAt = Date.now();
         st.running = true;
         save();

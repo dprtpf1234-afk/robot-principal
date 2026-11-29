@@ -110,9 +110,18 @@ const App = (() => {
   const AVATAR_NAMES = ['하람', '다온', '누리', '별이', '가온', '소라', '이든', '로아'];
   const form = { grade: 0, charIdx: 0, mode: 'm30' };
 
+  // 첫 화면에 올 때마다 접속을 기록한다 (이 브라우저의 무작위 번호로 30분에 한 번만 센다)
+  function visitorId() {
+    let id = Util.storage.get('rp_visitor', '');
+    if (!/^[a-z0-9]{8,64}$/.test(id)) {
+      id = Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(36).padStart(2, '0')).join('').slice(0, 20);
+      Util.storage.set('rp_visitor', id);
+    }
+    return id;
+  }
   async function updateVisits() {
     try {
-      const v = await Store.getVisitStats();
+      const v = await Store.visit(visitorId());
       $('visToday').textContent = v.today.toLocaleString('ko-KR');
       $('visTotal').textContent = v.total.toLocaleString('ko-KR');
     } catch (e) { $('visitBox').classList.add('hidden'); }
@@ -361,7 +370,7 @@ const App = (() => {
         const r = await safe(Store.startAttempt(player), null);
         session.attemptId = r ? r.attemptId : null;
         if (!r) UI.toast('서버에 연결하지 못했어요. 이번 기록은 랭킹에 오르지 않아요.');
-        updateVisits();
+        Store.getVisitStats().then(v => { $('visToday').textContent = v.today.toLocaleString('ko-KR'); $('visTotal').textContent = v.total.toLocaleString('ko-KR'); }).catch(() => {});
         st.startedAt = Date.now();
         st.running = true;
         save();

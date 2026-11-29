@@ -103,13 +103,18 @@ const LocalStore = (() => {
     return rows.slice(0, limit);
   }
 
-  // 접속자 수: 게임에 입장한 학생 수 (같은 학생은 한 번만 센다)
+  // 접속자 수: 첫 화면에 들어온 횟수 (같은 브라우저는 30분에 한 번만 센다)
   async function getVisitStats() {
-    const db = load();
+    const db = load(), v = db.visits || [];
     const d = new Date(); d.setHours(0, 0, 0, 0);
-    const today = new Set(db.attempts.filter(a => a.startedAt >= d.getTime()).map(a => a.playerId));
-    const total = new Set(db.attempts.map(a => a.playerId));
-    return { today: today.size, total: total.size };
+    return { today: v.filter(x => x.at >= d.getTime()).length, total: v.length };
+  }
+  async function visit(visitor) {
+    const db = load();
+    db.visits = db.visits || [];
+    const now = Date.now();
+    if (!db.visits.some(x => x.visitor === visitor && now - x.at < 30 * 60000)) { db.visits.push({ visitor, at: now }); save(db); }
+    return getVisitStats();
   }
 
   // 학생 화면용: 이름 가운데를 가린 랭킹 (김○지)
@@ -180,7 +185,7 @@ const LocalStore = (() => {
 
   return {
     mode: 'local',
-    startAttempt, completeStep, getAttempt, abandonAttempt, finishAttempt, getRanking, getVisitStats,
+    startAttempt, completeStep, getAttempt, abandonAttempt, finishAttempt, getRanking, getVisitStats, visit,
     adminHasPassword, adminSetPassword, adminCheck, adminChangePassword, adminListRecords, adminRanking, adminDeletePlayer, adminResetAll,
     getContent, adminSaveContent, adminResetContent, normalizeContent
   };
@@ -211,6 +216,7 @@ const ServerStore = (() => {
     finishAttempt: (id, opts = {}) => rpc('rp_finish_attempt', { p_attempt: id, p_timeout: !!opts.timeout, p_penalty: Math.round(opts.penaltyMs || 0) }),
     getRanking: (group, limit = 30, opts = {}) => rpc('rp_ranking', { p_group: group, p_mode: opts.mode || 'all', p_limit: limit }),
     getVisitStats: () => rpc('rp_visit_stats'),
+    visit: visitor => rpc('rp_visit', { p_visitor: visitor }),
     adminHasPassword: () => rpc('rp_admin_has_password'),
     async adminSetPassword(pw) { const ok = await rpc('rp_admin_set_password', { p_pw: pw }); if (ok) adminPw = pw; return ok; },
     async adminCheck(pw) { const ok = await rpc('rp_admin_check', { p_pw: pw }); if (ok) adminPw = pw; return ok; },
