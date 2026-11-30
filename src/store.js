@@ -103,7 +103,7 @@ const LocalStore = (() => {
     return rows.slice(0, limit);
   }
 
-  // 접속자 수: 첫 화면에 들어온 횟수 (같은 브라우저는 30분에 한 번만 센다)
+  // 접속자 수: 사이트에 들어온 횟수 (들어올 때마다 1씩)
   async function getVisitStats() {
     const db = load(), v = db.visits || [];
     const d = new Date(); d.setHours(0, 0, 0, 0);
@@ -113,7 +113,7 @@ const LocalStore = (() => {
     const db = load();
     db.visits = db.visits || [];
     const now = Date.now();
-    if (!db.visits.some(x => x.visitor === visitor && now - x.at < 30 * 60000)) { db.visits.push({ visitor, at: now }); save(db); }
+    db.visits.push({ visitor, at: now }); save(db);   // 접속할 때마다 1씩
     return getVisitStats();
   }
 

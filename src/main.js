@@ -110,7 +110,7 @@ const App = (() => {
   const AVATAR_NAMES = ['하람', '다온', '누리', '별이', '가온', '소라', '이든', '로아'];
   const form = { grade: 0, charIdx: 0, mode: 'm30' };
 
-  // 첫 화면에 올 때마다 접속을 기록한다 (이 브라우저의 무작위 번호로 30분에 한 번만 센다)
+  // 접속 기록용 이 브라우저의 무작위 번호
   function visitorId() {
     let id = Util.storage.get('rp_visitor', '');
     if (!/^[a-z0-9]{8,64}$/.test(id)) {
@@ -119,9 +119,12 @@ const App = (() => {
     }
     return id;
   }
+  // 사이트를 열 때(새로고침 포함) 한 번 기록하고, 홈으로 돌아올 때는 숫자만 새로 받아 온다
+  let visitCounted = false;
   async function updateVisits() {
     try {
-      const v = await Store.visit(visitorId());
+      const v = visitCounted ? await Store.getVisitStats() : await Store.visit(visitorId());
+      visitCounted = true;
       $('visToday').textContent = v.today.toLocaleString('ko-KR');
       $('visTotal').textContent = v.total.toLocaleString('ko-KR');
     } catch (e) { $('visitBox').classList.add('hidden'); }
