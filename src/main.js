@@ -305,7 +305,10 @@ const App = (() => {
       Util.storage.set('rp_last_player', { grade, cls, num, nick, charIdx: form.charIdx, mode: form.mode });
       enter(player);
     });
-    $('btnRankStart').addEventListener('click', () => UI.ranking(form.grade ? Util.gradeGroup(form.grade) : 'g12'));
+    $('btnRankStart').addEventListener('click', () => {
+      const last = Util.storage.get('rp_last_player', null);
+      UI.ranking(Util.rankKey(form.grade || (last && last.grade) || 1));
+    });
   }
 
   // ---------------- 이어하기 저장 ----------------
@@ -784,7 +787,7 @@ const App = (() => {
     UI.dialog(endLines, () => {
       Game.celebrate(Game.player.x, Game.player.y - 8);
       UI.clear(res, {
-        onRanking: () => UI.ranking(session.player.group, () => again()),
+        onRanking: () => UI.ranking(Util.rankKey(session.player.grade), () => again()),
         onAgain: again,
         onHome: () => App.toStart()
       });

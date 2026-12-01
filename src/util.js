@@ -59,8 +59,12 @@ const Util = (() => {
   }
 
   function groupLabel(group) {
+    if (/^gr[1-6]$/.test(group || '')) return group.slice(2) + '학년';
     return GROUP_NAMES[group] || '';
   }
+  // 랭킹은 학년별로 본다: 'gr1' ~ 'gr6'
+  const RANK_KEYS = ['gr1', 'gr2', 'gr3', 'gr4', 'gr5', 'gr6'];
+  const rankKey = grade => (grade >= 1 && grade <= 6 ? 'gr' + grade : 'gr1');
 
   async function sha256(text) {
     const data = new TextEncoder().encode(text);
@@ -225,5 +229,5 @@ const Util = (() => {
     return true;
   }
 
-  return { GROUPS, GROUP_NAMES, CLASS_COUNT, MAX_NUM, Orient, viewW, viewH, localPoint, localRect, setForcedLandscape, checkName, checkNick, looksLikeName, rng, josa, maskName, normalize, shuffle, formatTime, gradeGroup, groupLabel, sha256, esc, clone, storage, course };
+  return { GROUPS, GROUP_NAMES, RANK_KEYS, rankKey, CLASS_COUNT, MAX_NUM, Orient, viewW, viewH, localPoint, localRect, setForcedLandscape, checkName, checkNick, looksLikeName, rng, josa, maskName, normalize, shuffle, formatTime, gradeGroup, groupLabel, sha256, esc, clone, storage, course };
 })();

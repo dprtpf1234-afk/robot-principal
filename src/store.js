@@ -75,7 +75,7 @@ const LocalStore = (() => {
       save(db);
     }
     const p = db.players.find(x => x.id === a.playerId);
-    const group = Util.gradeGroup(p.grade);
+    const group = Util.rankKey(p.grade);   // 같은 학년 안의 순위
     const board = buildRanking(db, group, Infinity, { mode: a.mode === 'free' ? 'all' : a.mode });
     const mine = board.find(r => r.playerId === p.id);
     return { durationMs: a.durationMs, penaltyMs: a.penaltyMs || 0, status: a.status, mode: a.mode, bestMs: mine ? mine.bestMs : null, rank: mine ? mine.rank : null, total: board.length, group };
@@ -95,7 +95,8 @@ const LocalStore = (() => {
     const rows = [];
     for (const [playerId, r] of best) {
       const p = db.players.find(x => x.id === playerId);
-      if (!p || Util.gradeGroup(p.grade) !== group) continue;
+      if (!p) continue;
+      if (/^gr[1-6]$/.test(group) ? p.grade !== Number(group.slice(2)) : Util.gradeGroup(p.grade) !== group) continue;
       rows.push({ playerId, grade: p.grade, cls: p.cls, num: p.num, name: p.name, nick: p.nick || '', bestMs: r.ms, at: r.at, mode: r.mode });
     }
     rows.sort((x, y) => x.bestMs - y.bestMs || x.at - y.at);

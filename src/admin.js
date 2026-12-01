@@ -134,10 +134,10 @@ const Admin = (() => {
   }
 
   // ---------- 랭킹 보기 (관리자는 이름 전체가 보인다) ----------
-  let rkGroup = 'g34', rkMode = 'all';
+  let rkGroup = 'gr1', rkMode = 'all';
   async function rankingTab() {
     const body = $('admBody');
-    const bar = `<div class="content-bar"><div class="tabs small">${Util.GROUPS.map(k => `<button data-g="${k}" class="${rkGroup === k ? 'on' : ''}">${Util.groupLabel(k)}</button>`).join('')}</div>
+    const bar = `<div class="content-bar"><div class="tabs small">${Util.RANK_KEYS.map(k => `<button data-g="${k}" class="${rkGroup === k ? 'on' : ''}">${Util.groupLabel(k)}</button>`).join('')}</div>
       <div class="tabs small">${[['all', '전체'], ['m30', '30분 미션'], ['m10', '10분 미션']].map(([v, l]) => `<button data-m="${v}" class="${rkMode === v ? 'on' : ''}">${l}</button>`).join('')}</div></div>
       <p class="muted small">학생 화면의 명예의 전당에는 학년·반만 보여요 (예: 3학년 2반). 여기서는 번호와 별명까지 보여요.</p>`;
     body.innerHTML = bar + '<p class="muted">불러오는 중…</p>';
@@ -148,7 +148,7 @@ const Admin = (() => {
       ? `<div class="table-wrap"><table class="rec"><thead><tr><th>순위</th><th>학년-반 번호 별명</th><th>모드</th><th>최고 기록</th></tr></thead><tbody>` +
         rows.map(r => `<tr><td>${medal(r.rank)}</td><td>${Util.esc(r.label)}</td><td>${r.mode === 'm10' ? '10분' : '30분'}</td><td>${Util.formatTime(r.bestMs)}</td></tr>`).join('') +
         '</tbody></table></div>'
-      : '<p class="muted">이 학년군에는 아직 클리어 기록이 없어요.</p>');
+      : '<p class="muted">이 학년에는 아직 클리어 기록이 없어요.</p>');
     bind();
     function bind() {
       body.querySelectorAll('[data-g]').forEach(b => b.addEventListener('click', () => { rkGroup = b.dataset.g; rankingTab(); }));

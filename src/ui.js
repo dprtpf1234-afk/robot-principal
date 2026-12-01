@@ -377,7 +377,7 @@ const UI = (() => {
 
   // ---------- 랭킹 ----------
   async function ranking(group, onClose) {
-    const f = { g: Util.GROUPS.includes(group) ? group : 'g12', mode: 'all' };
+    const f = { g: Util.RANK_KEYS.includes(group) ? group : 'gr1', mode: 'all' };
     const render = async () => {
       const rows = await Store.getRanking(f.g, 30, { mode: f.mode });
       const what = '모든 미션을 깨는 데 걸린 시간 (학생별 최고 기록)';
@@ -388,7 +388,7 @@ const UI = (() => {
         ? `<div class="rank-cols c${Math.ceil(rows.length / 10)}">${[0, 10, 20].filter(k => k < rows.length).map(k => table(rows.slice(k, k + 10))).join('')}</div>`
         : '<p class="muted center empty">아직 기록이 없어요. 첫 번째 주인공이 되어 보세요!</p>';
       const seg = (key, items) => `<div class="rk-seg" data-k="${key}">${items.map(([v, l]) => `<button data-v="${v}" class="${String(f[key]) === String(v) ? 'on' : ''}">${l}</button>`).join('')}</div>`;
-      const html = `<div class="rk-head"><h2>명예의 전당</h2><div class="tabs rk-group">${[['g12', '1~2학년'], ['g34', '3~4학년'], ['g56', '5~6학년']].map(([v, l]) => `<button data-g="${v}" class="${f.g === v ? 'on' : ''}">${l}</button>`).join('')}</div><button class="primary rk-close" id="rkClose">닫기</button></div>
+      const html = `<div class="rk-head"><h2>명예의 전당</h2><div class="tabs rk-group">${Util.RANK_KEYS.map(v => `<button data-g="${v}" class="${f.g === v ? 'on' : ''}">${Util.groupLabel(v)}</button>`).join('')}</div><button class="primary rk-close" id="rkClose">닫기</button></div>
         <div class="rk-row"><span class="rk-lab">모드</span>${seg('mode', [['all', '전체'], ['m30', '30분 미션'], ['m10', '10분 미션']])}<span class="rk-what">${what}${Store.mode === 'local' ? ' <span class="muted">· 시험 버전: 이 기기 기록만</span>' : ''}</span></div>
         <div class="rank-wrap">${body}</div>`;
       openPanel(html, 'ranking');

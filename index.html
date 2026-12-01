@@ -761,9 +761,9 @@ html.force-land body { position: fixed; top: 0; left: 0; width: var(--lw); heigh
       <p class="mode-desc" id="modeDesc"></p>
       <p id="startErr" class="bad"></p>
       <button type="submit" class="e-enter">입장하기</button>
-      <button type="button" class="e-rank" id="btnRankStart">최고 기록 보기 (학년군별)</button>
+      <button type="button" class="e-rank" id="btnRankStart">최고 기록 보기 (학년별)</button>
       </div></div>
-      <div id="adminLink">v3.25</div>
+      <div id="adminLink">v3.26</div>
     </form>
   </div>
 </div>
@@ -875,8 +875,12 @@ const Util = (() => {
   }
 
   function groupLabel(group) {
+    if (/^gr[1-6]$/.test(group || '')) return group.slice(2) + '학년';
     return GROUP_NAMES[group] || '';
   }
+  // 랭킹은 학년별로 본다: 'gr1' ~ 'gr6'
+  const RANK_KEYS = ['gr1', 'gr2', 'gr3', 'gr4', 'gr5', 'gr6'];
+  const rankKey = grade => (grade >= 1 && grade <= 6 ? 'gr' + grade : 'gr1');
 
   async function sha256(text) {
     const data = new TextEncoder().encode(text);
@@ -1041,7 +1045,7 @@ const Util = (() => {
     return true;
   }
 
-  return { GROUPS, GROUP_NAMES, CLASS_COUNT, MAX_NUM, Orient, viewW, viewH, localPoint, localRect, setForcedLandscape, checkName, checkNick, looksLikeName, rng, josa, maskName, normalize, shuffle, formatTime, gradeGroup, groupLabel, sha256, esc, clone, storage, course };
+  return { GROUPS, GROUP_NAMES, RANK_KEYS, rankKey, CLASS_COUNT, MAX_NUM, Orient, viewW, viewH, localPoint, localRect, setForcedLandscape, checkName, checkNick, looksLikeName, rng, josa, maskName, normalize, shuffle, formatTime, gradeGroup, groupLabel, sha256, esc, clone, storage, course };
 })();
 
 // ===== daynight.js =====
@@ -5583,7 +5587,7 @@ const LocalStore = (() => {
       save(db);
     }
     const p = db.players.find(x => x.id === a.playerId);
-    const group = Util.gradeGroup(p.grade);
+    const group = Util.rankKey(p.grade);   // 같은 학년 안의 순위
     const board = buildRanking(db, group, Infinity, { mode: a.mode === 'free' ? 'all' : a.mode });
     const mine = board.find(r => r.playerId === p.id);
     return { durationMs: a.durationMs, penaltyMs: a.penaltyMs || 0, status: a.status, mode: a.mode, bestMs: mine ? mine.bestMs : null, rank: mine ? mine.rank : null, total: board.length, group };
@@ -5603,7 +5607,8 @@ const LocalStore = (() => {
     const rows = [];
     for (const [playerId, r] of best) {
       const p = db.players.find(x => x.id === playerId);
-      if (!p || Util.gradeGroup(p.grade) !== group) continue;
+      if (!p) continue;
+      if (/^gr[1-6]$/.test(group) ? p.grade !== Number(group.slice(2)) : Util.gradeGroup(p.grade) !== group) continue;
       rows.push({ playerId, grade: p.grade, cls: p.cls, num: p.num, name: p.name, nick: p.nick || '', bestMs: r.ms, at: r.at, mode: r.mode });
     }
     rows.sort((x, y) => x.bestMs - y.bestMs || x.at - y.at);
@@ -10160,7 +10165,7 @@ const UI = (() => {
 
   // ---------- 랭킹 ----------
   async function ranking(group, onClose) {
-    const f = { g: Util.GROUPS.includes(group) ? group : 'g12', mode: 'all' };
+    const f = { g: Util.RANK_KEYS.includes(group) ? group : 'gr1', mode: 'all' };
     const render = async () => {
       const rows = await Store.getRanking(f.g, 30, { mode: f.mode });
       const what = '모든 미션을 깨는 데 걸린 시간 (학생별 최고 기록)';
@@ -10171,7 +10176,7 @@ const UI = (() => {
         ? `<div class="rank-cols c${Math.ceil(rows.length / 10)}">${[0, 10, 20].filter(k => k < rows.length).map(k => table(rows.slice(k, k + 10))).join('')}</div>`
         : '<p class="muted center empty">아직 기록이 없어요. 첫 번째 주인공이 되어 보세요!</p>';
       const seg = (key, items) => `<div class="rk-seg" data-k="${key}">${items.map(([v, l]) => `<button data-v="${v}" class="${String(f[key]) === String(v) ? 'on' : ''}">${l}</button>`).join('')}</div>`;
-      const html = `<div class="rk-head"><h2>명예의 전당</h2><div class="tabs rk-group">${[['g12', '1~2학년'], ['g34', '3~4학년'], ['g56', '5~6학년']].map(([v, l]) => `<button data-g="${v}" class="${f.g === v ? 'on' : ''}">${l}</button>`).join('')}</div><button class="primary rk-close" id="rkClose">닫기</button></div>
+      const html = `<div class="rk-head"><h2>명예의 전당</h2><div class="tabs rk-group">${Util.RANK_KEYS.map(v => `<button data-g="${v}" class="${f.g === v ? 'on' : ''}">${Util.groupLabel(v)}</button>`).join('')}</div><button class="primary rk-close" id="rkClose">닫기</button></div>
         <div class="rk-row"><span class="rk-lab">모드</span>${seg('mode', [['all', '전체'], ['m30', '30분 미션'], ['m10', '10분 미션']])}<span class="rk-what">${what}${Store.mode === 'local' ? ' <span class="muted">· 시험 버전: 이 기기 기록만</span>' : ''}</span></div>
         <div class="rank-wrap">${body}</div>`;
       openPanel(html, 'ranking');
@@ -10692,10 +10697,10 @@ const Admin = (() => {
   }
 
   // ---------- 랭킹 보기 (관리자는 이름 전체가 보인다) ----------
-  let rkGroup = 'g34', rkMode = 'all';
+  let rkGroup = 'gr1', rkMode = 'all';
   async function rankingTab() {
     const body = $('admBody');
-    const bar = `<div class="content-bar"><div class="tabs small">${Util.GROUPS.map(k => `<button data-g="${k}" class="${rkGroup === k ? 'on' : ''}">${Util.groupLabel(k)}</button>`).join('')}</div>
+    const bar = `<div class="content-bar"><div class="tabs small">${Util.RANK_KEYS.map(k => `<button data-g="${k}" class="${rkGroup === k ? 'on' : ''}">${Util.groupLabel(k)}</button>`).join('')}</div>
       <div class="tabs small">${[['all', '전체'], ['m30', '30분 미션'], ['m10', '10분 미션']].map(([v, l]) => `<button data-m="${v}" class="${rkMode === v ? 'on' : ''}">${l}</button>`).join('')}</div></div>
       <p class="muted small">학생 화면의 명예의 전당에는 학년·반만 보여요 (예: 3학년 2반). 여기서는 번호와 별명까지 보여요.</p>`;
     body.innerHTML = bar + '<p class="muted">불러오는 중…</p>';
@@ -10706,7 +10711,7 @@ const Admin = (() => {
       ? `<div class="table-wrap"><table class="rec"><thead><tr><th>순위</th><th>학년-반 번호 별명</th><th>모드</th><th>최고 기록</th></tr></thead><tbody>` +
         rows.map(r => `<tr><td>${medal(r.rank)}</td><td>${Util.esc(r.label)}</td><td>${r.mode === 'm10' ? '10분' : '30분'}</td><td>${Util.formatTime(r.bestMs)}</td></tr>`).join('') +
         '</tbody></table></div>'
-      : '<p class="muted">이 학년군에는 아직 클리어 기록이 없어요.</p>');
+      : '<p class="muted">이 학년에는 아직 클리어 기록이 없어요.</p>');
     bind();
     function bind() {
       body.querySelectorAll('[data-g]').forEach(b => b.addEventListener('click', () => { rkGroup = b.dataset.g; rankingTab(); }));
@@ -11925,7 +11930,10 @@ const App = (() => {
       Util.storage.set('rp_last_player', { grade, cls, num, nick, charIdx: form.charIdx, mode: form.mode });
       enter(player);
     });
-    $('btnRankStart').addEventListener('click', () => UI.ranking(form.grade ? Util.gradeGroup(form.grade) : 'g12'));
+    $('btnRankStart').addEventListener('click', () => {
+      const last = Util.storage.get('rp_last_player', null);
+      UI.ranking(Util.rankKey(form.grade || (last && last.grade) || 1));
+    });
   }
 
   // ---------------- 이어하기 저장 ----------------
@@ -12404,7 +12412,7 @@ const App = (() => {
     UI.dialog(endLines, () => {
       Game.celebrate(Game.player.x, Game.player.y - 8);
       UI.clear(res, {
-        onRanking: () => UI.ranking(session.player.group, () => again()),
+        onRanking: () => UI.ranking(Util.rankKey(session.player.grade), () => again()),
         onAgain: again,
         onHome: () => App.toStart()
       });
