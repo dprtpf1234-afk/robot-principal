@@ -763,7 +763,7 @@ html.force-land body { position: fixed; top: 0; left: 0; width: var(--lw); heigh
       <button type="submit" class="e-enter">입장하기</button>
       <button type="button" class="e-rank" id="btnRankStart">최고 기록 보기 (학년별)</button>
       </div></div>
-      <div id="adminLink">v3.28</div>
+      <div id="adminLink">v3.29</div>
     </form>
   </div>
 </div>
@@ -8394,6 +8394,10 @@ const Game = (() => {
     const knob = document.getElementById('joyKnob');
     const start = e => {
       touchMode = true;
+      e.preventDefault();
+      // 이미 잡고 있는 손가락이 있으면 두 번째 손가락은 무시 (방향이 튀지 않게).
+      // 단, 그 손가락이 화면에 더는 없으면(떼는 신호를 놓친 경우) 새 손가락으로 다시 잡는다.
+      if (joy.active && e.touches && Array.from(e.touches).some(x => x.identifier === joy.id)) return;
       const t = e.changedTouches ? e.changedTouches[0] : e;
       const r = Util.localRect(pad);
       joy.active = true; joy.id = t.identifier;
@@ -8404,7 +8408,8 @@ const Game = (() => {
     const move = e => {
       if (!joy.active) return;
       const list = e.changedTouches ? Array.from(e.changedTouches) : [e];
-      const t = list.find(x => x.identifier === joy.id) || list[0];
+      const t = e.changedTouches ? list.find(x => x.identifier === joy.id) : list[0];
+      if (!t) return;   // 조이스틱을 잡은 손가락이 아닌 다른 손가락의 움직임
       const r = Util.localRect(pad);
       const max = r.width * 0.38;
       const pt = Util.localPoint(t.clientX, t.clientY);
@@ -8426,6 +8431,15 @@ const Game = (() => {
     pad.addEventListener('touchmove', move, { passive: false });
     pad.addEventListener('touchend', end);
     pad.addEventListener('touchcancel', end);
+    // 다른 앱으로 넘어가거나 화면이 꺼지면 조이스틱을 놓은 것으로 (계속 걸어가지 않게)
+    const releaseAll = () => {
+      joy.active = false; joy.dx = 0; joy.dy = 0; knob.style.transform = 'translate(0px, 0px)';
+      for (const k in keys) keys[k] = false;
+      document.querySelectorAll('.tbtn.down').forEach(b => b.classList.remove('down'));
+    };
+    window.addEventListener('blur', releaseAll);
+    window.addEventListener('pagehide', releaseAll);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) releaseAll(); });
 
     const btn = (id, key) => {
       const el = document.getElementById(id);
@@ -8433,6 +8447,7 @@ const Game = (() => {
       const up = () => el.classList.remove('down');
       el.addEventListener('touchstart', down, { passive: false });
       el.addEventListener('touchend', up);
+      el.addEventListener('touchcancel', up);
       el.addEventListener('mousedown', down);
       el.addEventListener('mouseup', up);
     };
