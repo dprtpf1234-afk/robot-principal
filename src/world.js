@@ -114,7 +114,7 @@ const World = (() => {
   // 교실 꾸미기: 칠판(문 반대쪽 벽) + 책상 두 줄
   let hrSeq = 0;
   // 담임 선생님 모습을 직접 정한 반 (hr1·hr3·hr5·hr7은 여자 선생님, hr0·hr2·hr4·hr6은 남자 선생님)
-  const HR_PAL = { '4-4': 'hr7', '4-5': 'hr0' };
+  const HR_PAL = { '4-2': 'hr3', '4-3': 'hr4', '4-4': 'hr7', '4-5': 'hr0' };
   function classroom(m, r, opts = {}) {
     const N = r.side === 'N';
     const board = r.iw >= 3 ? obj(m, 'board', r.ix + Math.max(0, Math.floor(r.iw / 2) - 1.5), N ? 0.6 : 15.4, { solid: false }) : null;
