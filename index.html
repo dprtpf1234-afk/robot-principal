@@ -763,7 +763,7 @@ html.force-land body { position: fixed; top: 0; left: 0; width: var(--lw); heigh
       <button type="submit" class="e-enter">입장하기</button>
       <button type="button" class="e-rank" id="btnRankStart">최고 기록 보기 (학년별)</button>
       </div></div>
-      <div id="adminLink">v3.26</div>
+      <div id="adminLink">v3.27</div>
     </form>
   </div>
 </div>
@@ -7506,13 +7506,15 @@ const World = (() => {
 
   // 교실 꾸미기: 칠판(문 반대쪽 벽) + 책상 두 줄
   let hrSeq = 0;
+  // 담임 선생님 모습을 직접 정한 반 (hr1·hr3·hr5·hr7은 여자 선생님, hr0·hr2·hr4·hr6은 남자 선생님)
+  const HR_PAL = { '4-4': 'hr7', '4-5': 'hr0' };
   function classroom(m, r, opts = {}) {
     const N = r.side === 'N';
     const board = r.iw >= 3 ? obj(m, 'board', r.ix + Math.max(0, Math.floor(r.iw / 2) - 1.5), N ? 0.6 : 15.4, { solid: false }) : null;
     // 반 교실에는 담임 선생님 (칠판 옆)
     if (/^\d-\d+$/.test(r.name)) {
       const k = r.name.split('').reduce((a, ch) => a * 31 + ch.charCodeAt(0), 7);
-      m.npcDefs.push({ id: 'hr_' + r.name, role: 'teacher', cls: r.name, name: r.name + ' 담임 선생님', pal: 'hr' + (Math.abs(k) % 8),
+      m.npcDefs.push({ id: 'hr_' + r.name, role: 'teacher', cls: r.name, name: r.name + ' 담임 선생님', pal: HR_PAL[r.name] || 'hr' + (Math.abs(k) % 8),
         tx: r.ix + r.iw - 1, ty: N ? 0.9 : 14.9, face: N ? 'down' : 'up' });
       hrSeq++;
     }
